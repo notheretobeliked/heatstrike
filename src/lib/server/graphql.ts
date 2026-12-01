@@ -1,4 +1,5 @@
 import { GRAPHQL_ENDPOINT } from '$env/static/private'
+import { env } from '$env/dynamic/private'
 
 import { error } from '@sveltejs/kit'
 
@@ -20,7 +21,9 @@ export async function graphqlQuery<TData = any, TVariables = any>(
   return fetch(GRAPHQL_ENDPOINT, {
     method: 'POST',
     headers: {
-      'content-type': 'application/json'
+      'content-type': 'application/json',
+      // The backend only answers GraphQL requests that carry the shared secret.
+      ...(env.GRAPHQL_SECRET ? { 'X-GraphQL-Secret': env.GRAPHQL_SECRET } : {})
     },
     body: JSON.stringify({
       query,

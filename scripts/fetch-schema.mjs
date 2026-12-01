@@ -19,7 +19,10 @@ if (!endpoint) {
 
 const response = await fetch(endpoint, {
 	method: 'POST',
-	headers: { 'content-type': 'application/json' },
+	headers: {
+		'content-type': 'application/json',
+		...(process.env.GRAPHQL_SECRET ? { 'X-GraphQL-Secret': process.env.GRAPHQL_SECRET } : {})
+	},
 	// Descriptions are kept so codegen can carry them into generated.ts as JSDoc.
 	// Deprecated arguments are kept too: introspection omits them by default, so the
 	// snapshot would reject arguments WordPress still accepts (e.g. `asPreview`,

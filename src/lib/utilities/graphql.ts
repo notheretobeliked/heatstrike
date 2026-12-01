@@ -1,4 +1,5 @@
 import { GRAPHQL_ENDPOINT } from '$env/static/private'
+import { env } from '$env/dynamic/private'
 import { error } from '@sveltejs/kit'
 
 export function checkResponse(response: Response) {
@@ -101,7 +102,9 @@ export async function graphqlQuery(
 	options?: GraphQLOptions
 ): Promise<Response> {
 	const headers: HeadersInit = {
-		'content-type': 'application/json'
+		'content-type': 'application/json',
+		// The backend only answers GraphQL requests that carry the shared secret.
+		...(env.GRAPHQL_SECRET ? { 'X-GraphQL-Secret': env.GRAPHQL_SECRET } : {})
 	}
 
 	// Add preview token if provided
